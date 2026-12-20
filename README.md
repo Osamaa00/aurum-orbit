@@ -11,6 +11,7 @@ satellites render at 60 fps as a single GPU point cloud.
 ## Features
 
 - Free camera: drag to orbit, scroll to zoom, follow any satellite in third person (`F`).
+  When idle, the view drifts slowly around the globe; any click, drag, zoom or key stops it.
 - Live positions for every active satellite, recomputed ~20 times per second in a Web Worker.
 - Time control: pause, 1x to 3600x, jump to any UTC instant, back to live (`Now`).
 - Click or search (`/`) a satellite for live altitude, speed, lat/lon and orbit facts,

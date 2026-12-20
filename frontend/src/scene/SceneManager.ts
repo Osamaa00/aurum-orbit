@@ -14,6 +14,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { palette } from '../config/theme';
+import { IdleAutoRotate } from './idleAutoRotate';
+
+const UP = new Vector3(0, 1, 0);
 
 export type FrameCallback = (wallMs: number, deltaMs: number) => void;
 
@@ -27,6 +30,7 @@ export class SceneManager {
   private readonly callbacks: FrameCallback[] = [];
   private lastWall = performance.now();
   private followTarget: Vector3 | null = null;
+  private readonly autoRotate = new IdleAutoRotate();
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -46,6 +50,16 @@ export class SceneManager {
     this.controls.maxDistance = 60;
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.9;
+
+    // Drift slowly around the globe whenever the viewer is idle. Clicks, drags,
+    // pans, zooms and key presses stop it; it eases back in after a quiet spell.
+    const interact = () => this.autoRotate.interact(performance.now());
+    this.controls.addEventListener('start', interact);
+    this.controls.addEventListener('end', interact);
+    for (const type of ['pointerdown', 'wheel', 'touchstart'] as const) {
+      canvas.addEventListener(type, interact, { passive: true });
+    }
+    window.addEventListener('keydown', interact);
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -101,6 +115,15 @@ export class SceneManager {
       shift.multiplyScalar(k);
       this.controls.target.add(shift);
       this.camera.position.add(shift);
+    }
+    // Idle drift is applied to the camera directly, not via controls.autoRotate,
+    // so it never feeds the damping momentum and stops dead on interaction.
+    const speed = this.autoRotate.step(wallMs, delta);
+    if (speed > 0) {
+      const angle = ((speed * 2 * Math.PI) / 60) * (delta / 1000);
+      const offset = this.camera.position.clone().sub(this.controls.target);
+      offset.applyAxisAngle(UP, -angle);
+      this.camera.position.copy(this.controls.target).add(offset);
     }
     this.controls.update();
     this.composer.render();
