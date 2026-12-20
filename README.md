@@ -43,6 +43,9 @@ Open http://localhost:5173. Vite proxies `/api` to the backend.
 
 Import the repository on vercel.com with the default settings; `vercel.json` does the rest:
 
+- `"framework": "vite"` pins the preset: without it Vercel detects FastAPI from
+  `requirements.txt`, routes every path (including `/`) to the Python function and
+  skips installing `requirements.txt`;
 - the frontend is built from `frontend/` and served as static files;
 - `api/index.py` runs the FastAPI app as a Python function for every `/api/*` request;
 - Vercel's CDN caches API responses for 2 hours (`s-maxage`), which keeps requests to
