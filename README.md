@@ -2,6 +2,8 @@
 
 A real-time, god's-eye 3D view of every tracked satellite orbiting Earth, in black and gold.
 
+![Aurum Orbit](docs/screenshot.png)
+
 Positions are computed live in your browser with the SGP4 orbit model from public
 orbital elements published by [CelesTrak](https://celestrak.org). About 17,000 active
 satellites render at 60 fps as a single GPU point cloud.
