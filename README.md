@@ -2,6 +2,8 @@
 
 A real-time, god's-eye 3D view of every tracked satellite orbiting Earth, in black and gold.
 
+Live at **https://aurum-orbit.vercel.app**.
+
 ![Aurum Orbit](docs/screenshot.png)
 
 Positions are computed live in your browser with the SGP4 orbit model from public
