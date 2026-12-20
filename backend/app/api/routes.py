@@ -10,6 +10,12 @@ from app.api.schemas import DatasetOut, HealthOut, SatellitesOut
 from app.domain.errors import DataUnavailableError, UnknownDatasetError
 from app.services.satellite_service import SatelliteService
 
+# Browsers re-check every 5 minutes. Shared caches (a CDN such as Vercel's edge)
+# keep a copy for the 2-hour upstream TTL, then serve it stale for up to a day
+# while revalidating, so CelesTrak sees at most one request per TTL per region
+# even when the server itself keeps no state between invocations.
+SNAPSHOT_CACHE_CONTROL = "public, max-age=300, s-maxage=7200, stale-while-revalidate=86400"
+
 router = APIRouter(prefix="/api")
 
 ServiceDep = Annotated[SatelliteService, Depends(get_service)]
@@ -22,7 +28,8 @@ async def health() -> HealthOut:
 
 
 @router.get("/datasets", response_model=list[DatasetOut])
-async def list_datasets(service: ServiceDep) -> list[DatasetOut]:
+async def list_datasets(service: ServiceDep, response: Response) -> list[DatasetOut]:
+    response.headers["Cache-Control"] = SNAPSHOT_CACHE_CONTROL
     return [DatasetOut.from_domain(d) for d in service.datasets()]
 
 
@@ -51,7 +58,7 @@ async def dataset_satellites(
     encoded = encoder.encode(snapshot)
     headers = {
         "ETag": encoded.etag,
-        "Cache-Control": "public, max-age=300",
+        "Cache-Control": SNAPSHOT_CACHE_CONTROL,
         "Vary": "Accept-Encoding",
         "X-Data-Stale": "true" if encoded.stale else "false",
     }

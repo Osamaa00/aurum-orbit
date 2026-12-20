@@ -34,7 +34,28 @@ cd frontend && npm install && npm run dev
 
 Open http://localhost:5173. Vite proxies `/api` to the backend.
 
-## Production
+## Deploy
+
+### Vercel (recommended)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Osamaa00/aurum-orbit)
+
+Import the repository on vercel.com with the default settings; `vercel.json` does the rest:
+
+- the frontend is built from `frontend/` and served as static files;
+- `api/index.py` runs the FastAPI app as a Python function for every `/api/*` request;
+- Vercel's CDN caches API responses for 2 hours (`s-maxage`), which keeps requests to
+  CelesTrak within their usage guidance even though functions keep no state.
+
+The satellite list is sent gzipped (about 1.5 MB), below Vercel's 4.5 MB response limit.
+After changing backend dependencies, regenerate `requirements.txt` (command at its top).
+
+### Render
+
+`render.yaml` defines one Docker web service from the `Dockerfile`: on render.com choose
+New, Blueprint, and pick this repository.
+
+## Production (Docker)
 
 ```bash
 docker build -t aurum-orbit .

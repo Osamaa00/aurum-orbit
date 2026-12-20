@@ -88,6 +88,15 @@ SGP4 outputs TEME, used here as inertial ECI (Z towards the North Pole), in km. 
 Three.js (Y up) in Earth radii: `scene = (x, z, -y) / 6371`. The satellites stay in the
 inertial frame, so orbits are fixed ellipses, and the Earth mesh is rotated about Y by GMST.
 
+## Deployment
+
+- Vercel: static frontend plus `api/index.py`, a thin adapter that puts `backend/` on the import
+  path, points the cache at `/tmp` and exposes the same `create_app()` application. The CDN
+  (`s-maxage=7200, stale-while-revalidate`) is the shared cache, because function instances
+  are short-lived.
+- Docker (and Render via `render.yaml`): one long-running process serving API and frontend,
+  with the file cache on a volume.
+
 ## Testing
 
 - Backend (pytest): orbit maths, constellation rules, provider error handling via

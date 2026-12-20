@@ -1,0 +1,12 @@
+# Alternative host: Render runs the repository's Dockerfile as one web service
+# (API + built frontend on one port). Create it from this file with
+# "New > Blueprint" on render.com.
+services:
+  - type: web
+    name: aurum-orbit
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: AURUM_CACHE_DIR
+        value: /tmp/aurum-cache

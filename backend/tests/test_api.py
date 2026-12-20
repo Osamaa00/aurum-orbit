@@ -41,6 +41,7 @@ def test_satellites_payload_and_conditional_get(client: TestClient) -> None:
     sat = body["satellites"][0]
     assert {"norad_id", "name", "orbit_class", "constellation", "omm"} <= sat.keys()
     assert response.headers["X-Data-Stale"] == "false"
+    assert "s-maxage=7200" in response.headers["Cache-Control"]
 
     etag = response.headers["ETag"]
     again = client.get("/api/datasets/active/satellites", headers={"If-None-Match": etag})
